@@ -1,8 +1,8 @@
 {
   "name": "trackbuddy-parcel-tracker",
   "displayName": "Package Tracker: DHL, FedEx, UPS, USPS & 17TRACK",
-  "version": "1.2.0",
-  "description": "Track packages in Claude: DHL, FedEx, UPS, Amazon Shipping, GOFO, SPX and 1,000+ carriers via 17TRACK (USPS, China Post, YunExpress, Cainiao, Royal Mail), plus Maersk containers. Paste tracking numbers, get status, ETA and scan history. Pay per record on your Apify account, no carrier API keys.",
+  "version": "1.3.0",
+  "description": "Track packages in Claude: DHL, FedEx, UPS, Aramex, Amazon Shipping, GOFO, SPX, Pakistani couriers (TCS, Leopards) and 1,000+ carriers via 17TRACK (USPS, China Post, YunExpress, Royal Mail), plus Maersk containers. Paste tracking numbers, get status, ETA and scan history. Pay per record on your Apify account, no carrier API keys.",
   "author": {
     "name": "Imzlab Technologies",
     "email": "info@imzlab.com",
@@ -33,6 +33,14 @@
     "shopee express",
     "maersk container tracking",
     "container tracking",
+    "aramex tracking",
+    "fastway tracking",
+    "pakistan courier tracking",
+    "tcs tracking",
+    "leopards courier tracking",
+    "pakistan post tracking",
+    "ups drop off locations",
+    "post office near me",
     "apify"
   ],
   "icon": "./assets/icon.png",

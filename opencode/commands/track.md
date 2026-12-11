@@ -1,5 +1,5 @@
 ---
-description: "Track one or more packages by tracking number (DHL, FedEx, UPS, USPS, Amazon Shipping, GOFO, SPX, 17TRACK carriers) or Maersk containers"
+description: "Track one or more packages by tracking number (DHL, FedEx, UPS, USPS, Aramex, Amazon Shipping, GOFO, SPX, Pakistani couriers, 17TRACK carriers) or Maersk containers"
 ---
 
 Track these tracking numbers using the `track-package` skill from this plugin (and the `track-container` skill for Maersk container, bill of lading or booking numbers): $ARGUMENTS

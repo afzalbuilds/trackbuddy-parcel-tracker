@@ -5,19 +5,19 @@ description: Track many packages at once and produce a status report. Use when t
 
 # Bulk tracking report
 
-Builds on the `track-package` skill: read its `references/actor-contracts.md`, `references/carrier-formats.md` and `references/status-vocabulary.md` first. This skill adds list handling, batching across runs, and a report format.
+Builds on the `track-package` skill: read `../track-package/references/actor-contracts.md`, `../track-package/references/carrier-formats.md` and `../track-package/references/status-vocabulary.md` first. This skill adds list handling, batching across runs, and a report format.
 
 ## Steps
 
-1. **Extract the list.** From pasted text, a CSV or spreadsheet, take the column that holds tracking numbers (look for headers such as tracking, tracking_number, tracking number, shipment, carrier tracking code, AWB, waybill, container, B/L). Keep any adjacent columns the user will want back in the report: order number, customer name, email, ship date, carrier column. Normalize the numbers as in `track-package` and remove duplicates while remembering which order each duplicate belonged to.
+1. **Extract the list.** From pasted text, a CSV or spreadsheet, take the column that holds tracking numbers (look for headers such as tracking, tracking_number, tracking number, shipment, carrier tracking code, AWB, waybill, CN, consignment, label, container, B/L). Keep any adjacent columns the user will want back in the report: order number, customer name, email, ship date, carrier column. Normalize the numbers as in `track-package` and remove duplicates while remembering which order each duplicate belonged to.
 
-2. **Route and batch.** Detect each number's carrier; if the sheet has a carrier column, prefer it. Group by Actor and split into runs of at most: DHL 10, 17TRACK 10, Maersk 20, UPS 25, multi-carrier 25, FedEx 30, Amazon Shipping 200, SPX Express 500, GOFO 1,000. Keep the FedEx Actor for standard FedEx numbers and 17TRACK for USPS; multi-carrier is only for FedEx International Connect and as the USPS fallback (at most 3 USPS numbers per run).
+2. **Route and batch.** Detect each number's carrier; if the sheet has a carrier or courier column, prefer it. Group by Actor and split into runs of at most: DHL 10, 17TRACK 10, UPS 25, multi-carrier 25, FedEx 30, Maersk 100, Amazon Shipping 200, SPX Express 500, Pakistan couriers 500, GOFO 1,000, Aramex 1,000, Aramex Australia and New Zealand 1,000. For Pakistani courier numbers with a courier column, send each number as `courier:number`; without one, leave `courier` at `auto`. Keep the FedEx Actor for standard FedEx numbers and 17TRACK for USPS; multi-carrier is only for FedEx International Connect and as the USPS fallback (at most 3 USPS numbers per run).
 
 3. **Quote before running.** Show a one-line plan: "N numbers: a FedEx (b runs), c UPS (d runs), e DHL (f runs), g Amazon Shipping (h runs), i other via 17TRACK (j runs). Estimated Apify cost about USD X, roughly Y minutes." List only the carriers that are present. Wait for the user's go-ahead when there are more than 10 numbers or the estimate exceeds USD 0.50. For more than 100 numbers, suggest doing it in chunks of 100 so results arrive sooner.
 
-4. **Run.** Start runs for different Actors in parallel. Start up to 3 runs of the same Actor at a time; start the next when one finishes. Set `callOptions.timeout: 900` for FedEx runs over 15 numbers and `300` for GOFO runs over 500. Poll each run with `get-actor-run` (`waitSecs: 45`) until it is terminal. Tell the user you are waiting if it takes longer than a minute; never report partial results as final without saying so.
+4. **Run.** Start runs for different Actors in parallel. Start up to 3 runs of the same Actor at a time; start the next when one finishes. Set `callOptions.timeout: 900` for FedEx runs over 15 numbers, `300` for GOFO runs over 500, `600` for Aramex runs over 100 and `3600` for Maersk runs over 50. Poll each run with `get-actor-run` (`waitSecs: 45`) until it is terminal. Tell the user you are waiting if it takes longer than a minute; never report partial results as final without saying so.
 
-5. **Collect and reconcile** every run: dataset rows plus the `SUMMARY`/`OUTPUT` record, as in `track-package`. Every input number appears exactly once in the report. Rerun numbers that a 17TRACK run marked `skipped`, that a run left `notStarted`, `not_started`, `notChecked` or `notLookedUp`, or that Maersk lists under `noResultsUnconfirmed`, up to one extra pass, and report any that still have no result.
+5. **Collect and reconcile** every run: dataset rows plus the `SUMMARY`/`OUTPUT` record, as in `track-package`. Every input number appears exactly once in the report. Rerun numbers that a 17TRACK run marked `skipped` or pending, that a run left `notStarted`, `not_started`, `notChecked` or `notLookedUp`, or that Maersk lists under `noResultsUnconfirmed`, up to one extra pass, and report any that still have no result.
 
 6. **Normalize** with the status vocabulary and the data-quality rules.
 
@@ -31,7 +31,7 @@ Builds on the `track-package` skill: read its `references/actor-contracts.md`, `
 
 ## Rules
 
-- The total Apify cost in the summary comes from the price table in `actor-contracts.md`, never from usage or cost fields in a run response.
+- The total Apify cost in the summary comes from the price table in `../track-package/references/actor-contracts.md`, never from usage or cost fields in a run response.
 - Never fabricate a status. A number with no result shows "not found", "blocked" or "not attempted" with the Actor's message.
 - Sort "Action needed" by severity: exception, delivery attempted, returned, delayed, not found, blocked.
 - For Maersk containers use the columns from the `track-container` skill (vessel, next planned event, arrival date) in a separate table; do not force ocean shipments into the parcel table.

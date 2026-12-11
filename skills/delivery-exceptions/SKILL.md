@@ -14,7 +14,7 @@ If the shipment has not been tracked in this conversation yet, run the `track-pa
 | Not scanned yet | status `pre_transit`, label created, no scans for 24 to 48 h | shipper has not handed over, or the first scan is pending |
 | Stalled in transit | last scan older than 3 business days (domestic) or 7 days (international), status still `in_transit` | missorted, left behind at a hub, awaiting a linehaul |
 | Customs hold | 17TRACK or DHL text mentions customs, duties, clearance, "held", "retained" | duties unpaid, missing documents, inspection |
-| Delivery attempted | `delivery_attempted`, "notice left", "InfoNotice", "door tag" | nobody home, no access, signature required |
+| Delivery attempted | `delivery_attempted`, "notice left", "InfoNotice", "door tag", "calling card" | nobody home, no access, signature required |
 | Ready for pickup | `ready_for_pickup`, held at location, access point, locker | redirected after attempts, or the recipient chose pickup |
 | Address problem | exception text with address, "unable to locate", "incorrect address", UPS "corrected the postal code" | wrong or incomplete address |
 | Damaged or lost | exception mentions damaged, missing contents, "unable to deliver", or no scans for 14+ days | handling damage or lost in network |
@@ -26,7 +26,7 @@ If the shipment has not been tracked in this conversation yet, run the `track-pa
 - **Not scanned yet**: wait until 48 h after the label date, then ask the shipper to confirm handover. Do not open a carrier claim yet.
 - **Stalled**: wait one more business day, then open a carrier trace: UPS and FedEx accept traces from the shipper; DHL from shipper or recipient; postal items (USPS, China Post, Royal Mail) via the origin post or the marketplace (AliExpress, Temu, Shein dispute windows apply).
 - **Customs hold**: the recipient usually has to pay duties or supply ID on the carrier's site; give the tracking URL from the result.
-- **Delivery attempted or ready for pickup**: tell the recipient where it is held, the pickup deadline (UPS and FedEx typically hold 5 to 7 days, DHL 7 days, USPS 15 days), and how to reschedule using the door tag or InfoNotice number.
+- **Delivery attempted or ready for pickup**: tell the recipient where it is held, the pickup deadline (UPS and FedEx typically hold 5 to 7 days, DHL 7 days, USPS 15 days), and how to reschedule using the door tag or InfoNotice number. When a USPS, UPS or FedEx parcel in the United States is held for pickup and the recipient needs the address and hours, or wants the nearest counter to send a return, use the `find-shipping-location` skill with the recipient's ZIP code and that carrier. It lists nearby locations; it does not confirm which one holds the parcel, so match it to the location named in the tracking result or on the notice.
 - **Address problem**: correct the address with the carrier within 24 h (UPS Delivery Change, FedEx Delivery Manager, DHL On Demand Delivery); after that the parcel returns to sender.
 - **Damaged or lost**: start a claim: UPS within 60 days, FedEx within 60 days (US) or 21 days (international), DHL Express within 30 days, USPS within 60 days. Say that windows vary by country and service and that the shipper usually files.
 - **Returned**: confirm whether to reship or refund; check the return scan location.
@@ -38,6 +38,9 @@ Carrier-specific notes:
 - **Amazon Shipping / Multi-Channel Fulfillment**: the merchant, not the recipient, opens the case with Amazon (Amazon Shipping support, or Seller Central for MCF). `deliveryLocation` says where the driver left the parcel and `proofOfDeliveryPhoto: true` means the merchant can request the photo from Amazon.
 - **SPX Express (Shopee)**: `lastFailureReason` and `failedDeliveryAttempts` say why and how often delivery failed. Buyers resolve it in the Shopee app (return/refund window); sellers through Shopee Seller Centre.
 - **GOFO**: contact GOFO support with the waybill number (`GF…`); the shipper files claims.
+- **Aramex**: an `exception` row carries Aramex's customer-facing sentence in `lastEventDetail`; quote it and give `sourceUrl`. `returnShipmentNumber` is filled when the parcel is being sent back.
+- **Aramex Australia and New Zealand**: `delivery_attempted` means a calling card was left; give the recipient the card number from `callingCardNumbers`. `available_for_collection` means the parcel waits at the depot or collection point in `lastEventLocation`. A non-empty `serviceDelayMessage` is Aramex's own delay notice for the delivery area; quote it. When `isOnforwarded` is true, a partner carrier delivers the last leg under `onforwardLabelNumber`.
+- **Pakistan couriers** (TCS, Leopards, M&P, Trax, Blue-Ex, PostEx, Call Courier, Pakistan Post, DEX, Speedaf): for a `delivery_failed` or `returned` parcel the seller contacts the buyer early, then asks the courier for another attempt; give `trackingUrl`. The tracker returns no names, phone numbers or addresses, so take the buyer's details from the order.
 - **Maersk ocean freight**: a missed `arrivalDate`, a rolled vessel or a long gap before `Gate out for delivery` usually means port congestion, a customs hold or unpaid charges. The consignee or forwarder checks demurrage and detention free time and contacts Maersk customer service or the forwarder with the B/L number. Do not quote free-time days; they depend on the contract.
 
 ## 3. Draft the message when asked

@@ -13,7 +13,7 @@ Read the Maersk section of `../track-package/references/actor-contracts.md` befo
 
 1. **Collect the numbers.** Container numbers are 4 letters and 7 digits; bill of lading and booking numbers are 9 characters; Maersk tracking links work too. Strip spaces and hyphens, uppercase, drop duplicates. If a container prefix is not one of Maersk's (MAEU, MSKU, MRKU, MRSU, MNBU) and the user has not said the cargo ships with Maersk, say that only Maersk shipments can be tracked and ask whether to try it anyway.
 
-2. **Batch and estimate.** Send at most 20 numbers per run. Cost is about USD 0.008 per shipment found plus USD 0.005 per run. For more than 10 numbers, or an estimate above USD 0.50, show the estimate and the expected time, then wait for the go-ahead. Time: 15 to 30 seconds per number with results, two at a time; a number Maersk has no results for takes about 3 minutes to confirm.
+2. **Batch and estimate.** Send at most 100 numbers per run, the Actor's limit on every Apify plan, and set `callOptions.timeout` to 3600 for more than 50. Cost is about USD 0.008 per shipment found plus USD 0.005 per run. For more than 10 numbers, or an estimate above USD 0.50, show the estimate and the expected time, then wait for the go-ahead. Time: 15 to 30 seconds per number with results, two at a time, so a full run of 100 takes 15 to 30 minutes; a number Maersk has no results for takes about 3 minutes to confirm.
 
 3. **Run** the Actor with `{"trackingNumbers": [...]}` and nothing else in `input`.
 
